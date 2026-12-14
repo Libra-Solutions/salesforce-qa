@@ -12,3 +12,6 @@ package.xml
 **/__tests__/**
 
 node_modules/
+
+# Contains integration tokens; keep out of this public repo
+**/customMetadata/IntegrationSettings.*

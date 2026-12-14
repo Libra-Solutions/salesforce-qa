@@ -5,7 +5,7 @@ public class MergeContactsControllerTest{
       Preset_Medlien_Configuration__c objConfiglogin=new Preset_Medlien_Configuration__c();
        objConfiglogin.End_Point__c='http://sfapitest.oasislegal.com/api/login/login';
        objConfiglogin.Server_Type__c='Preset';
-       objConfiglogin.Token__c='hvNY#1?WieiDLhYh?cqpdvWh-D';
+       objConfiglogin.Token__c='REDACTED';
        objConfiglogin.User_Email__c='nmachannagari@oasisfinancial.com';
        objConfiglogin.name='LoginPreset';
        
@@ -15,7 +15,7 @@ public class MergeContactsControllerTest{
        Preset_Medlien_Configuration__c objConfig=new Preset_Medlien_Configuration__c();
        objConfig.End_Point__c='http://sfapitest.oasislegal.com/api/AttorneyFirm/MoveAttorney';
        objConfig.Server_Type__c='Preset';
-       objConfig.Token__c='hvNY#1?WieiDLhYh?cqpdvWh-D';
+       objConfig.Token__c='REDACTED';
        objConfig.User_Email__c='nmachannagari@oasisfinancial.com';
        objConfig.name='MoveAttorney';
        
@@ -25,7 +25,7 @@ public class MergeContactsControllerTest{
        Preset_Medlien_Configuration__c objConfig2=new Preset_Medlien_Configuration__c();
        objConfig2.End_Point__c='http://sfapitest.oasislegal.com/api/AttorneyFirm/MergeAttorneys';
        objConfig2.Server_Type__c='Preset';
-       objConfig2.Token__c='hvNY#1?WieiDLhYh?cqpdvWh-D';
+       objConfig2.Token__c='REDACTED';
        objConfig2.User_Email__c='nmachannagari@oasisfinancial.com';
        objConfig2.name='MergeAttorneys';
        
@@ -33,7 +33,7 @@ public class MergeContactsControllerTest{
        
        List<String> lstReqBody=new List<String>();
        String Body='';
-       String status='{"Status":"OK","SessionID":"hvNY#1?WieiDLhYh?cqpdvWh-D"}';
+       String status='{"Status":"OK","SessionID":"REDACTED"}';
        lstReqBody.add(Body);
      
        PresetMedlienRequestMock Response = new PresetMedlienRequestMock(200,status,Body,null);
@@ -116,7 +116,7 @@ public class MergeContactsControllerTest{
       Preset_Medlien_Configuration__c objConfig5=new Preset_Medlien_Configuration__c();
        objConfig5.End_Point__c='http://salesforceqa.keyhealth.net/api/MergeContacts';
        objConfig5.Server_Type__c='Medlien';
-       objConfig5.Token__c='hvNY#1?WieiDLhYh?cqpdvWh-D';
+       objConfig5.Token__c='REDACTED';
        objConfig5.User_Email__c='nmachannagari@oasisfinancial.com';
        objConfig5.name='MergeContacts';
        

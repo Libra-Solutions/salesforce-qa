@@ -5,7 +5,7 @@ public class MedlienFirmLocationQueuebleJobTest{
        Preset_Medlien_Configuration__c objConfig=new Preset_Medlien_Configuration__c();
        objConfig.End_Point__c='http://salesforceqa.keyhealth.net/api/MergeFirmLocations';
        objConfig.Server_Type__c='Medlien';
-       objConfig.Token__c='hvNY#1?WieiDLhYh?cqpdvWh-D';
+       objConfig.Token__c='REDACTED';
        objConfig.User_Email__c='nmachannagari@oasisfinancial.com';
        objConfig.name='MergeFirmLocations';
        

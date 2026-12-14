@@ -5,7 +5,7 @@ public class MoveContactsControllerTest{
        Preset_Medlien_Configuration__c objConfig=new Preset_Medlien_Configuration__c();
        objConfig.End_Point__c='http://sfapitest.oasislegal.com/api/AttorneyFirm/MoveAttorney';
        objConfig.Server_Type__c='Preset';
-       objConfig.Token__c='hvNY#1?WieiDLhYh?cqpdvWh-D';
+       objConfig.Token__c='REDACTED';
        objConfig.User_Email__c='nmachannagari@oasisfinancial.com';
        objConfig.name='MoveAttorney';
        

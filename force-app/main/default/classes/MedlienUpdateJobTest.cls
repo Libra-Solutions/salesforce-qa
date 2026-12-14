@@ -17,7 +17,7 @@ public class MedlienUpdateJobTest{
       Preset_Medlien_Configuration__c objConfig1=new Preset_Medlien_Configuration__c();
        objConfig1.End_Point__c='http://salesforceqa.keyhealth.net/api/MergeFirmLocations';
        objConfig1.Server_Type__c='Medlien';
-       objConfig1.Token__c='hvNY#1?WieiDLhYh?cqpdvWh-D';
+       objConfig1.Token__c='REDACTED';
        objConfig1.User_Email__c='nmachannagari@oasisfinancial.com';
        objConfig1.name='MedlienUpdateFirmLocatons';
        
@@ -26,7 +26,7 @@ public class MedlienUpdateJobTest{
           Preset_Medlien_Configuration__c objConfig2=new Preset_Medlien_Configuration__c();
        objConfig2.End_Point__c='http://salesforceqa.keyhealth.net/api/MergeFirmLocations';
        objConfig2.Server_Type__c='Medlien';
-       objConfig2.Token__c='hvNY#1?WieiDLhYh?cqpdvWh-D';
+       objConfig2.Token__c='REDACTED';
        objConfig2.User_Email__c='nmachannagari@oasisfinancial.com';
        objConfig2.name='MedlienUpdateFirm';
        
@@ -37,7 +37,7 @@ public class MedlienUpdateJobTest{
          Preset_Medlien_Configuration__c objConfig3=new Preset_Medlien_Configuration__c();
        objConfig3.End_Point__c='http://salesforceqa.keyhealth.net/api/MergeFirmLocations';
        objConfig3.Server_Type__c='Medlien';
-       objConfig3.Token__c='hvNY#1?WieiDLhYh?cqpdvWh-D';
+       objConfig3.Token__c='REDACTED';
        objConfig3.User_Email__c='nmachannagari@oasisfinancial.com';
        objConfig3.name='LoginPreset';
        
@@ -48,7 +48,7 @@ public class MedlienUpdateJobTest{
        Preset_Medlien_Configuration__c objConfig4=new Preset_Medlien_Configuration__c();
        objConfig4.End_Point__c='http://salesforceqa.keyhealth.net/api/MergeFirmLocations';
        objConfig4.Server_Type__c='Medlien';
-       objConfig4.Token__c='hvNY#1?WieiDLhYh?cqpdvWh-D';
+       objConfig4.Token__c='REDACTED';
        objConfig4.User_Email__c='nmachannagari@oasisfinancial.com';
        objConfig4.name='PresetUpdateAttorneyContact';
        
