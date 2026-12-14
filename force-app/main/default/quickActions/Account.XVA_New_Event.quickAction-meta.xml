@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<QuickAction xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Opens the XVA Log Activity flow on the New Event form. Replaces the standard New Event action.</description>
+    <flowDefinition>XVA_New_Event</flowDefinition>
+    <label>New Event</label>
+    <optionsCreateFeedItem>false</optionsCreateFeedItem>
+    <type>Flow</type>
+</QuickAction>

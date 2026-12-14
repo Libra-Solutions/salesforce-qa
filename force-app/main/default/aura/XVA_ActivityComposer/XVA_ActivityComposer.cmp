@@ -1,0 +1,4 @@
+<aura:component implements="flexipage:availableForRecordHome,force:hasRecordId" access="global">
+    <!-- Wraps xvaActivityComposer so a save can fire force:refreshView, which refreshes the activity timeline. -->
+    <c:xvaActivityComposer recordId="{!v.recordId}" onactivitysaved="{!c.handleActivitySaved}" />
+</aura:component>

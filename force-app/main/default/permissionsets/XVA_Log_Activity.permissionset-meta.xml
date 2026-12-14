@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <classAccesses>
+        <apexClass>XVA_ActivityWhoLookupController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>XVA_GetActivityRecordType</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>XVA_SaveActivity</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <description>Access to the XVA Log Activity flow, its lookup components and Apex actions.</description>
+    <flowAccesses>
+        <enabled>true</enabled>
+        <flow>XVA_Log_A_Call</flow>
+    </flowAccesses>
+    <flowAccesses>
+        <enabled>true</enabled>
+        <flow>XVA_Log_Activity</flow>
+    </flowAccesses>
+    <flowAccesses>
+        <enabled>true</enabled>
+        <flow>XVA_New_Event</flow>
+    </flowAccesses>
+    <flowAccesses>
+        <enabled>true</enabled>
+        <flow>XVA_New_Task</flow>
+    </flowAccesses>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>XVA Log Activity</label>
+</PermissionSet>

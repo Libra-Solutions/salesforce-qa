@@ -1,0 +1,3 @@
+<aura:component implements="lightning:availableForFlowActions" access="global">
+    <!-- Flow local action that refreshes the current Lightning page so new activities show up. -->
+</aura:component>

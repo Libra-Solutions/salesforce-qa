@@ -1,0 +1,17 @@
+<template>
+    <div class="xva-composer">
+        <template for:each={buttons} for:item="button">
+            <button
+                key={button.activityType}
+                type="button"
+                class="slds-button slds-button_icon slds-button_icon-border-filled xva-composer__button"
+                title={button.label}
+                data-type={button.activityType}
+                onclick={handleClick}
+            >
+                <lightning-icon icon-name={button.iconName} size="small"></lightning-icon>
+                <span class="slds-assistive-text">{button.label}</span>
+            </button>
+        </template>
+    </div>
+</template>

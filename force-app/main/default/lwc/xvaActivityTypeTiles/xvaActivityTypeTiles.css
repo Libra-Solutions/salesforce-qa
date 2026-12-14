@@ -1,0 +1,43 @@
+.xva-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 1rem;
+    padding: 0.5rem 0;
+}
+
+.xva-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1.5rem 1rem;
+    border: 1px solid #c9c9c9;
+    border-radius: 0.5rem;
+    background: #fff;
+    cursor: pointer;
+    text-align: center;
+    transition: border-color 0.1s ease, box-shadow 0.1s ease;
+}
+
+.xva-tile:hover,
+.xva-tile:focus {
+    border-color: #0176d3;
+    box-shadow: 0 0 0 1px #0176d3;
+    outline: none;
+}
+
+.xva-tile_selected {
+    border-color: #0176d3;
+    background: #f3f9ff;
+}
+
+.xva-tile__label {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #181818;
+}
+
+.xva-tile__description {
+    font-size: 0.75rem;
+    color: #444;
+}

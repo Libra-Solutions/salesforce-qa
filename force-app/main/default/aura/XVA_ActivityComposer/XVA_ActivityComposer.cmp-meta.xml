@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<AuraDefinitionBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
+    <description>XVA Activity Buttons: Log a Call / New Event / New Task icon buttons that open the XVA_Log_Activity flow.</description>
+</AuraDefinitionBundle>

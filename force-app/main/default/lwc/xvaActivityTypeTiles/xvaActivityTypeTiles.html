@@ -1,0 +1,18 @@
+<template>
+    <div class="xva-tiles">
+        <template for:each={tiles} for:item="tile">
+            <button
+                key={tile.value}
+                type="button"
+                class={tile.className}
+                data-value={tile.value}
+                aria-pressed={tile.selected}
+                onclick={handleSelect}
+            >
+                <lightning-icon icon-name={tile.iconName} size="large"></lightning-icon>
+                <span class="xva-tile__label">{tile.label}</span>
+                <span class="xva-tile__description">{tile.description}</span>
+            </button>
+        </template>
+    </div>
+</template>
