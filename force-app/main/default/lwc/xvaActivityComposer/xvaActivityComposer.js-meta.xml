@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
-    <apiVersion>67.0</apiVersion>
-    <isExposed>false</isExposed>
-    <masterLabel>XVA Activity Composer</masterLabel>
-    <description>Log a Call / New Event / New Task icon buttons. Placed on pages through the XVA_ActivityComposer Aura wrapper.</description>
-</LightningComponentBundle>

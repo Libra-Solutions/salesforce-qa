@@ -1,0 +1,16 @@
+{
+    "compilerOptions": {
+        "module": "commonjs",
+        "moduleResolution": "node",
+        "target": "esnext",
+        "types": ["node"],
+        "noEmit": true,
+        "noUncheckedIndexedAccess": true,
+        "strict": true,
+        "esModuleInterop": true,
+        "noUncheckedSideEffectImports": true,
+        "moduleDetection": "force",
+        "skipLibCheck": true
+    },
+    "include": ["tests", "playwright.config.ts"]
+}

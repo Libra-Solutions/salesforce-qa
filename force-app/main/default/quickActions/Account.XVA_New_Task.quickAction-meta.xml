@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<QuickAction xmlns="http://soap.sforce.com/2006/04/metadata">
-    <description>Opens the XVA Log Activity flow on the New Task form. Replaces the standard New Task action.</description>
-    <flowDefinition>XVA_New_Task</flowDefinition>
-    <label>New Task</label>
-    <optionsCreateFeedItem>false</optionsCreateFeedItem>
-    <type>Flow</type>
-</QuickAction>

@@ -1,58 +1,114 @@
-# Salesforce DX Project
+## Playwright automation testing repo
 
-Salesforce DX is a development approach that brings source-driven development, team collaboration, and continuous integration to the Salesforce Platform. Instead of working directly in an org through a web browser, you work with metadata as source files in a local DX project, track changes in version control, and deploy through automated processes.
+This project is the automated testing repository for Salesforce QA using Playwright.
 
-This project template gets you started with the tools and structure you need to build Salesforce applications using source control, scratch orgs, and the Salesforce CLI.
+Reference Confluence automation testing information: https://keyjira.atlassian.net/wiki/spaces/MOV/pages/2095317031/Automated+Testing
 
-## Prerequisites
+This project includes UI tests for SalesForce Sales and ProviderSales.
 
-Before you start, make sure you have:
+## Quick start (existing clone)
 
-- **Salesforce CLI** - Download from [developer.salesforce.com/tools/salesforcecli](https://developer.salesforce.com/tools/salesforcecli). See [Install Salesforce CLI](https://developer.salesforce.com/docs/atlas.en-us.sfdx_setup.meta/sfdx_setup/sfdx_setup_install_cli.htm) for details.
-- **VS Code with Salesforce Extension Pack** - See [Installation Instructions](https://developer.salesforce.com/docs/platform/sfvscode-extensions/guide/install.html) for details. Includes the Agentforce Vibes extension.
-- **A development org** - Sign up for a free Developer Edition org [here](https://developer.salesforce.com/signup).
-- **Dev Hub enabled** (optional, required to create scratch orgs) - You can enable Dev Hub in your development org under Setup > Dev Hub.  See [Provide Developers Access to Salesforce DX Tools](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_setup_dx_tools.htm).
+If you have cloned this repo, `package.json` already lists everything, so you only need:
 
-## Project Structure
+```bash
+npm install
+npx playwright install chromium
+```
 
-Your DX project follows this structure:
+Then create a `.env` in the repo root (it is gitignored, never commit it):
 
-- **`force-app/main/default/`** - Your metadata source files live in this default package directory. You can configure additional package directories in the `sfdx-project.json` file.
-- **`config/`** - Scratch org definitions and project settings
-- **`scripts/`** - Automation scripts for common tasks
-- **`sfdx-project.json`** - Project manifest that defines package directories, namespace, API version, and other project-level settings
+```
+SF_BASE_URL=https://oasiscrm--qa.sandbox.my.salesforce.com/
+SF_USERNAME=<qa user>
+SF_PASSWORD=<qa password>
+```
 
-See [Salesforce DX Project Configuration](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_ws_config.htm).
+Run against the QA sandbox only: `npx playwright test`. Checks: `npm run typecheck`, `npm run lint`, `npx prettier --check .`. See `CLAUDE.md` for tags and conventions.
 
-## Get Started
+## Setting up your development environment (from scratch)
 
-Ready to start developing? The [Get Started with Salesforce DX](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_get_started_dx.htm) guide walks you through your first project, from creating a scratch org to creating a simple Apex class or LWC to deploying your code to a sandbox.
+1. Install Node.js Package Manager: https://nodejs.org/en/download
+2. Install VS Code: https://code.visualstudio.com/Download
+3. Clone the test-automation repo to your local machine
+4. Using the terminal/console, navigate to the project directory (salesforce-qa) before running any of the commands below.
+5. Initialize Node.js using `npm init -y`. This creates the `package.json` file that tracks the project's dependencies and scripts.
+6. Create a `.gitignore` file in the project root. It keeps secrets (`.env`, saved auth state) and generated artifacts (`node_modules`, test reports) out of Git.
+7. Install the Playwright test runner and TypeScript support using `npm install -D @playwright/test typescript @types/node`. `@playwright/test` runs the tests, `typescript` lets us write them in TypeScript, and `@types/node` provides type definitions for Node.js APIs.
+8. Download the required browser binaries (Chromium only, which is enough for Salesforce Lightning) using `npx playwright install chromium`. Playwright drives its own browser builds, so tests can't run without them.
+9. Install dotenv using `npm install dotenv`. It loads environment variables (URLs, usernames, passwords) from a local `.env` file so credentials are never hard-coded in tests.
+10. Install a compatible TypeScript version using `npm install -D typescript@^5.8.0`. This pins TypeScript to a version supported by the lint tooling below.
+11. Generate the TypeScript configuration using `npx tsc --init`. This creates `tsconfig.json`, which controls how the `.ts` test files are compiled and type-checked.
+12. Install ESLint and Prettier using `npm install -D eslint typescript-eslint eslint-plugin-playwright prettier`. ESLint (with the TypeScript and Playwright plugins) catches code problems and bad test patterns, and Prettier keeps formatting consistent.
+13. Install the ESLint core rules using `npm install -D @eslint/js`. It provides the recommended base rule set used in `eslint.config.mjs`.
+14. Pin the exact Prettier version using `npm install --save-dev --save-exact prettier`. An exact version makes sure everyone on the team formats code identically.
+15. Install the Playwright HTML Report plugin using `npm i -D playwright-html`. It produces a readable HTML report of test results.
+16. Install the Excel library using `npm install xlsx`. It reads and writes `.xlsx` files, which are used for test data and for comparing data between Salesforce, C3 and CashTrax.
+17. Install Claude Code (optional, Windows PowerShell). It is an AI assistant that works in the terminal and uses the project's `CLAUDE.md`.
+    1. Install it: `irm https://claude.ai/install.ps1 | iex`
+    2. Add it to your user PATH so the `claude` command can be found:
+        ```powershell
+        $currentPath = [Environment]::GetEnvironmentVariable('PATH', 'User')
+        [Environment]::SetEnvironmentVariable('PATH', "$currentPath;$env:USERPROFILE\.local\bin", 'User')
+        ```
+    3. Close PowerShell completely and open a new window so Windows loads the updated PATH.
+    4. Navigate back to the project folder and run `claude`. On first launch it walks you through browser login.
 
-## Common Salesforce CLI Commands
+## GitHub repository
 
-Here are common CLI commands that you'll use the most:
+This repository is hosted on GitHub: https://github.com/Libra-Solutions/salesforce-qa
 
-- `sf org login web`: Authorize an org
-- `sf org open`: Open your org in a browser
-- `sf org create scratch`: Create a scratch org
-- `sf project deploy start`: Deploy metadata to your org
-- `sf project retrieve start`: Retrieve metadata from your org
-- `sf template generate <artifact>`: Scaffold new components, such as Apex classes and triggers, LWC components, Lightning apps, and more
-- `sf apex <command>`: Run Apex tests, run anonymous Apex blocks, and view logs
-- `sf data <command>`: Work with test data
-- `sf alias <command>`: Manage org aliases
-- `sf config <command>`: Configure CLI settings
+### Clone the repository
 
-## Use Agentforce Vibes to Build Lightning Apps
+```bash
+git clone https://github.com/Libra-Solutions/salesforce-qa.git
+cd salesforce-qa
+```
 
-Transform your ideas into custom Lightning apps that extend CRM workflows directly in Lightning Experience. Through natural conversations with Agentforce Vibes, implement custom objects and fields, complex business logic, and dynamic UI components. See [Build a Lightning App Using Agentforce Vibes](https://developer.salesforce.com/docs/platform/einstein-for-devs/guide/lexapp-overview.html).
+### Connect an existing local project to the GitHub repo
 
-## Additional Resources
+```bash
+git remote add origin https://github.com/Libra-Solutions/salesforce-qa.git
+git remote -v
+git push -u origin main
+```
 
-- [Agentforce Vibes Developer Guide](https://developer.salesforce.com/docs/platform/einstein-for-devs/guide/einstein-overview.html)
-- [Salesforce CLI Installation Guide](https://developer.salesforce.com/docs/atlas.en-us.sfdx_setup.meta/sfdx_setup/sfdx_setup_intro.htm)
-- [Salesforce DX Developer Guide](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/)
-- [Salesforce CLI Command Reference](https://developer.salesforce.com/docs/atlas.en-us.sfdx_cli_reference.meta/sfdx_cli_reference/)
-- [Salesforce CLI Plugin Development Guide](https://developer.salesforce.com/docs/platform/salesforce-cli-plugin/guide/conceptual-overview.html)
-- [Salesforce VS Code Extensions Documentation](https://developer.salesforce.com/tools/vscode/)
+### Everyday workflow
 
+```bash
+git checkout -b feature/my-change   # create a branch
+git add .
+git commit -m "Describe your change"
+git push -u origin feature/my-change
+```
+
+Then open a Pull Request on GitHub targeting `main`.
+
+## Using testData.json with env.json utility functions - writeTestDataValue and getTestDataValue
+
+What is testData.json?
+
+testData.json is a simple JSON file used to persist data between test runs.The file is located in the utils folder
+
+example structure - you can keep adding your values
+{
+"appointmentRequestId": null
+}
+
+1. Writing data
+
+Use writeTestDataValue to save or update a key-value pair in testData.json:
+
+import { writeTestDataValue } from "../../utils/utils"
+
+example-
+writeTestDataValue("appointmentRequestId", 241085);
+
+2. Reading data
+
+Use getTestDataValue to read a value from testData.json:
+
+import { getTestDataValue } from "../../utils/utils";
+
+example-
+const appointmentRequestId = getTestDataValue("appointmentRequestId");
+console.log("Loaded appointmentRequestId:", appointmentRequestId);
