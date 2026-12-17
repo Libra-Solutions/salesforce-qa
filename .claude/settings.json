@@ -1,0 +1,19 @@
+{
+    "permissions": {
+        "allow": [
+            "Bash(npm run typecheck)",
+            "Bash(npm run lint)",
+            "Bash(npm run lint:fix)",
+            "Bash(npx prettier --check .)",
+            "Bash(npx prettier --write *)",
+            "Bash(npx playwright test *)",
+            "Bash(npx playwright show-report)",
+            "Bash(git status *)",
+            "Bash(git diff *)",
+            "Bash(git log *)",
+            "Bash(git branch *)",
+            "Bash(git fetch origin)"
+        ],
+        "deny": ["Read(./.env)", "Read(./.env.*)", "Read(./playwright/.auth/**)", "Read(./testData.json)", "Bash(git push * main)", "Bash(git push origin main)", "Bash(git push --force *)", "Bash(git push -f *)"]
+    }
+}
