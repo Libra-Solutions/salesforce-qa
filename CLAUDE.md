@@ -38,3 +38,8 @@ Baseline of the QA sandbox (`https://oasiscrm--qa.sandbox.my.salesforce.com/`), 
 - Branch from `main`: `feature/<JIRA-KEY>-short-name`. Land changes through PRs.
 - Run the validate command before saying a change is done, and report the result.
 - Keep PRs small; describe what changed and why.
+
+## Org alias (local machine)
+- This repo deploys to the `qa` sf alias = `https://oasiscrm--qa.sandbox.my.salesforce.com` (verified with `sf org display --target-org qa`).
+- Always pass `--target-org qa` explicitly; do not rely on the default org.
+
