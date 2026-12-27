@@ -1,0 +1,95 @@
+name: Deploy to Salesforce sandbox
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "force-app/**"
+      - "sfdx-project.json"
+      - ".forceignore"
+  workflow_dispatch:
+    inputs:
+      from_ref:
+        description: "Commit already reflected in the sandbox (required before the first deployment)"
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: salesforce-sandbox-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy sandbox delta
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      contains(fromJSON(vars.DEPLOY_ALLOWED_USERS || '[]'), github.actor)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: salesforce-sandbox
+    permissions:
+      contents: write # Record a successful deployment with a Git tag.
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Resolve deployment baseline
+        id: baseline
+        env:
+          REQUESTED_REF: ${{ inputs.from_ref }}
+        run: |
+          last=$(git for-each-ref --count=1 --sort=-version:refname \
+            --format='%(refname)' 'refs/tags/qa-deploy-*')
+          if [[ -n "$last" ]] && ! git merge-base --is-ancestor "$last" HEAD; then
+            echo "::error::This revision does not contain the last deployed commit. Deploy from current main instead."
+            exit 1
+          fi
+          from="${REQUESTED_REF:-$last}"
+          if [[ -z "$from" ]]; then
+            echo "::error::No successful deployment tag exists. Run manually with from_ref set to the commit already reflected in the sandbox."
+            exit 1
+          fi
+          if ! commit=$(git rev-parse --verify --quiet --end-of-options "$from^{commit}") ||
+             ! git merge-base --is-ancestor "$commit" HEAD; then
+            echo "::error::The deployment baseline must resolve to an ancestor of the main revision being deployed."
+            exit 1
+          fi
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          if [[ -z "$last" && -n "$REQUESTED_REF" ]]; then
+            echo "bootstrap=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: ./.github/actions/sandbox-delta
+        id: delta
+        with:
+          from-ref: ${{ steps.baseline.outputs.commit }}
+          dry-run: "false"
+          consumer-key: ${{ secrets.SF_CONSUMER_KEY }}
+          consumer-secret: ${{ secrets.SF_CONSUMER_SECRET }}
+          instance-url: ${{ secrets.SF_INSTANCE_URL }}
+
+      - name: Record successful deployment
+        if: steps.delta.outputs.has-changes == 'true' || steps.baseline.outputs.bootstrap == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: qa-deploy-${{ github.run_number }}
+        run: |
+          if existing=$(git rev-parse --verify --quiet "refs/tags/$TAG^{commit}"); then
+            if [[ "$existing" != "$GITHUB_SHA" ]]; then
+              echo "::error::Deployment tag $TAG already points to a different commit."
+              exit 1
+            fi
+          else
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" \
+              -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" > /dev/null
+          fi
+          echo "Recorded $GITHUB_SHA as $TAG."

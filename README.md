@@ -28,6 +28,20 @@ See [Salesforce DX Project Configuration](https://developer.salesforce.com/docs/
 
 Ready to start developing? The [Get Started with Salesforce DX](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_get_started_dx.htm) guide walks you through your first project, from creating a scratch org to creating a simple Apex class or LWC to deploying your code to a sandbox.
 
+## Sandbox CI/CD
+
+- **Validate Salesforce PR** runs Salesforce Code Analyzer v5 on changed Apex, Flow, Visualforce, Aura, and LWC files covered by its recommended rules. Critical findings fail the check; the workflow publishes a JSON report. After analysis passes, same-repository PRs (excluding Dependabot) dry-run the metadata delta against the sandbox. Fork and Dependabot PRs only run the credential-free check.
+- **Deploy to Salesforce sandbox** deploys the metadata delta on matching pushes to `main` by allowlisted actors, or when manually run from `main` by an allowlisted actor. Both workflows include metadata deletions and run local Apex tests when the delta adds, changes, or removes Apex classes or triggers.
+
+To enable sandbox access:
+
+1. Create a GitHub Actions environment named `salesforce-sandbox`. Configure required reviewers and prevent self-review so a maintainer can inspect PR changes (including workflow and action changes) before approving access to sandbox credentials.
+2. Add environment secrets `SF_CONSUMER_KEY`, `SF_CONSUMER_SECRET`, and `SF_INSTANCE_URL`. Use a Salesforce OAuth app with Client Credentials Flow enabled and a dedicated sandbox integration user. Set the URL to the sandbox My Domain (`https://<domain>.sandbox.my.salesforce.com`).
+3. Set the repository Actions variable `DEPLOY_ALLOWED_USERS` to a JSON array of GitHub logins, for example `["octocat"]`. Without the variable, deployment is disabled.
+4. Run **Deploy to Salesforce sandbox** from `main` with `from_ref` set to the commit whose metadata is already reflected in the sandbox. This also establishes the baseline if the delta is empty. Later runs default to the last `qa-deploy-*` tag. The workflows deploy metadata under `force-app`, not data exports or the full retrieval manifest.
+
+To enforce the PR checks before merge, require **Salesforce Code Analyzer** and **Sandbox deployment validation** in the branch rules for `main`. Sandbox validation is skipped for fork and Dependabot PRs.
+
 ## Common Salesforce CLI Commands
 
 Here are common CLI commands that you'll use the most:
