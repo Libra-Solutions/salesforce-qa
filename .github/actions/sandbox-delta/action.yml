@@ -1,0 +1,138 @@
+name: Salesforce sandbox delta
+description: Validate or deploy Git changes to a verified Salesforce sandbox.
+
+inputs:
+  from-ref:
+    description: Base commit to compare with the checked-out revision.
+    required: true
+  dry-run:
+    description: Validate without saving changes when true.
+    required: true
+  consumer-key:
+    description: Salesforce OAuth client ID.
+    required: true
+  consumer-secret:
+    description: Salesforce OAuth client secret.
+    required: true
+  instance-url:
+    description: Salesforce sandbox My Domain URL.
+    required: true
+
+outputs:
+  has-changes:
+    description: Whether the delta contains updates or deletions to deploy.
+    value: ${{ steps.delta.outputs.has-changes }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      with:
+        node-version: "22"
+        package-manager-cache: false
+
+    - name: Build deployment delta
+      id: delta
+      shell: bash
+      env:
+        FROM_REF: ${{ inputs.from-ref }}
+        SF_DISABLE_TELEMETRY: "true"
+        SF_DISABLE_AUTOUPDATE: "true"
+      run: |
+        npm install --global @salesforce/cli@2.161.16
+        mkdir -p "$HOME/.config/sf"
+        printf '%s\n' '["sfdx-git-delta"]' > "$HOME/.config/sf/unsignedPluginAllowList.json"
+        sf plugins install sfdx-git-delta@6.45.1
+        delta_dir=$(mktemp -d "$RUNNER_TEMP/salesforce-delta.XXXXXX")
+        sf sgd source delta --from "$FROM_REF" --to HEAD \
+          --source-dir force-app --output-dir "$delta_dir"
+
+        package="$delta_dir/package/package.xml"
+        destructive="$delta_dir/destructiveChanges/destructiveChanges.xml"
+        has_changes=false
+        has_destructive=false
+        test_level=NoTestRun
+
+        if [[ ! -s "$package" || ! -s "$destructive" ]]; then
+          echo "::error::sfdx-git-delta did not generate both deployment manifests."
+          exit 1
+        fi
+        if grep -q '<members>' "$package"; then has_changes=true; fi
+        if grep -q '<members>' "$destructive"; then
+          has_changes=true
+          has_destructive=true
+        fi
+        if grep -Eq '<name>(ApexClass|ApexTrigger)</name>' "$package" "$destructive"; then
+          test_level=RunLocalTests
+        fi
+        if [[ "$has_changes" == false ]]; then
+          echo "No deployable force-app metadata changes."
+        fi
+        {
+          echo "has-changes=$has_changes"
+          echo "has-destructive=$has_destructive"
+          echo "test-level=$test_level"
+          echo "directory=$delta_dir"
+        } >> "$GITHUB_OUTPUT"
+
+    - name: Authenticate to verified sandbox
+      if: steps.delta.outputs.has-changes == 'true'
+      shell: bash
+      env:
+        SF_CONSUMER_KEY: ${{ inputs.consumer-key }}
+        SF_CONSUMER_SECRET: ${{ inputs.consumer-secret }}
+        SF_INSTANCE_URL: ${{ inputs.instance-url }}
+        SF_DISABLE_TELEMETRY: "true"
+        SF_DISABLE_AUTOUPDATE: "true"
+      run: |
+        : "${SF_CONSUMER_KEY:?Configure the SF_CONSUMER_KEY environment secret}"
+        : "${SF_CONSUMER_SECRET:?Configure the SF_CONSUMER_SECRET environment secret}"
+        if [[ ! "$SF_INSTANCE_URL" =~ ^https://[a-zA-Z0-9-]+[.]sandbox[.]my[.]salesforce[.]com/?$ ]]; then
+          echo "::error::SF_INSTANCE_URL must be an HTTPS sandbox My Domain URL."
+          exit 1
+        fi
+        instance="${SF_INSTANCE_URL%/}"
+        response=$(curl --silent --show-error --fail --proto '=https' \
+          --connect-timeout 15 --max-time 60 \
+          --data-urlencode 'grant_type=client_credentials' \
+          --data-urlencode "client_id=$SF_CONSUMER_KEY" \
+          --data-urlencode "client_secret=$SF_CONSUMER_SECRET" \
+          "$instance/services/oauth2/token")
+        token=$(jq -er '.access_token | select(type == "string" and length > 0)' <<< "$response")
+        echo "::add-mask::$token"
+        SF_ACCESS_TOKEN="$token" sf org login access-token --instance-url "$instance" \
+          --alias ci-sandbox --no-prompt
+        if ! sf data query --query 'SELECT IsSandbox FROM Organization' \
+          --target-org ci-sandbox --json | jq -e '.result.records[0].IsSandbox == true' > /dev/null; then
+          echo "::error::The target org could not be verified as a sandbox."
+          exit 1
+        fi
+
+    - name: Apply or validate sandbox delta
+      if: steps.delta.outputs.has-changes == 'true'
+      shell: bash
+      env:
+        DELTA_DIR: ${{ steps.delta.outputs.directory }}
+        HAS_DESTRUCTIVE: ${{ steps.delta.outputs.has-destructive }}
+        TEST_LEVEL: ${{ steps.delta.outputs.test-level }}
+        DRY_RUN: ${{ inputs.dry-run }}
+        SF_DISABLE_TELEMETRY: "true"
+        SF_DISABLE_AUTOUPDATE: "true"
+      run: |
+        args=(--manifest "$DELTA_DIR/package/package.xml" --test-level "$TEST_LEVEL"
+              --target-org ci-sandbox --wait 60 --concise --json)
+        if [[ "$HAS_DESTRUCTIVE" == true ]]; then
+          args+=(--post-destructive-changes "$DELTA_DIR/destructiveChanges/destructiveChanges.xml")
+        fi
+        case "$DRY_RUN" in
+          true) args+=(--dry-run) ;;
+          false) ;;
+          *) echo "::error::dry-run must be true or false."; exit 1 ;;
+        esac
+
+        result="$RUNNER_TEMP/salesforce-deploy-result.json"
+        sf project deploy start "${args[@]}" | tee "$result"
+        if ! jq -e '.status == 0 and .result.status == "Succeeded"' "$result" > /dev/null; then
+          echo "::error::Salesforce did not report a completed, successful deployment."
+          exit 1
+        fi

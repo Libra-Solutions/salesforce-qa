@@ -1,0 +1,98 @@
+name: Validate Salesforce PR
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: salesforce-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  code-analyzer:
+    name: Salesforce Code Analyzer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      SF_DISABLE_TELEMETRY: "true"
+      SF_DISABLE_AUTOUPDATE: "true"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Find changed Salesforce code
+        id: targets
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git diff --name-only -z --diff-filter=AMRT "$BASE_SHA" HEAD -- \
+            ':(glob)force-app/**/*.cls' ':(glob)force-app/**/*.trigger' \
+            ':(glob)force-app/**/*.page' ':(glob)force-app/**/*.component' \
+            ':(glob)force-app/**/*.flow-meta.xml' \
+            ':(glob)force-app/**/aura/**/*.js' ':(glob)force-app/**/aura/**/*.cmp' \
+            ':(glob)force-app/**/aura/**/*.app' \
+            ':(glob)force-app/**/lwc/**/*.js' ':(glob)force-app/**/lwc/**/*.html' \
+            > "$RUNNER_TEMP/salesforce-analyzer-targets"
+          if [[ -s "$RUNNER_TEMP/salesforce-analyzer-targets" ]]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No changed Salesforce code to scan."
+          fi
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        if: steps.targets.outputs.found == 'true'
+        with:
+          node-version: "22"
+          package-manager-cache: false
+
+      - name: Run recommended rules and block critical findings
+        if: steps.targets.outputs.found == 'true'
+        run: |
+          npm install --global @salesforce/cli@2.161.16
+          sf plugins install code-analyzer@5.17.0
+          targets=()
+          while IFS= read -r -d '' path; do targets+=("--target=$path"); done \
+            < "$RUNNER_TEMP/salesforce-analyzer-targets"
+          sf code-analyzer run --workspace force-app "${targets[@]}" \
+            --rule-selector Recommended --severity-threshold 1 --view table \
+            --output-file "$RUNNER_TEMP/salesforce-analyzer-results.json"
+
+      - name: Upload analyzer report
+        if: ${{ !cancelled() && steps.targets.outputs.found == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: salesforce-code-analyzer
+          path: ${{ runner.temp }}/salesforce-analyzer-results.json
+
+  validate:
+    name: Sandbox deployment validation
+    needs: code-analyzer
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]' &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: salesforce-sandbox
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: ./.github/actions/sandbox-delta
+        with:
+          from-ref: ${{ github.event.pull_request.base.sha }}
+          dry-run: "true"
+          consumer-key: ${{ secrets.SF_CONSUMER_KEY }}
+          consumer-secret: ${{ secrets.SF_CONSUMER_SECRET }}
+          instance-url: ${{ secrets.SF_INSTANCE_URL }}
